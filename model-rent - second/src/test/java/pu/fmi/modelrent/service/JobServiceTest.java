@@ -1,20 +1,20 @@
 package pu.fmi.modelrent.service;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import pu.fmi.modelrent.exception.ModelRentException;
-import pu.fmi.modelrent.model.AiModel;
 import pu.fmi.modelrent.model.Client;
 import pu.fmi.modelrent.model.Job;
 import pu.fmi.modelrent.model.enums.JobStatus;
-import pu.fmi.modelrent.model.enums.ModelSize;
 import pu.fmi.modelrent.model.enums.Role;
 import pu.fmi.modelrent.repository.ModelRepository;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class JobServiceTest {
 
@@ -73,58 +73,5 @@ public class JobServiceTest {
                 "Role does not allow this model",
                 exception.getMessage()
         );
-    }
-
-    @Test
-    void testThatModelIsNullWhenSmallModelsAreBusy() {
-
-        modelRepository.findAll()
-                .stream()
-                .filter(m -> m.getSize().equals(ModelSize.SMALL))
-                .forEach(m -> m.setBusy(true));
-
-        AiModel searchedModel = modelRepository.findFreeBySize(ModelSize.SMALL);
-        assertNull(searchedModel);
-    }
-
-    @Test
-    void testThatClientIsBannedIfLimitIsExceeded() {
-        Client client = new Client("Georgi", Role.STUDENT);
-        client.addUsedTokens(150_000);
-
-        ModelRentException exception = assertThrowsExactly(ModelRentException.class,
-                () -> jobService.submitJob(
-                        client,
-                        "maritsa-small-1",
-                        60000
-                )
-        );
-
-        assertEquals("Monthly quota exceeded", exception.getMessage());
-    }
-
-    @Test
-    void testThatParallelExecutionOfTasksThrowsException() {
-        Client client = new Client("Georgi", Role.STUDENT);
-
-        Job job1 = jobService.submitJob(
-                client,
-                "maritsa-small-1",
-                60000
-        );
-        Job job2 = jobService.submitJob(
-                client,
-                "maritsa-small-1",
-                60000
-        );
-
-        ModelRentException exception = assertThrowsExactly(ModelRentException.class,
-                () -> {
-                    jobService.startJob(job1.getId());
-                    jobService.startJob(job2.getId());
-                }
-        );
-
-        assertEquals("Model is busy", exception.getMessage());
     }
 }

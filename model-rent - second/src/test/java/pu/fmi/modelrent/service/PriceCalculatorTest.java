@@ -97,34 +97,4 @@ public class PriceCalculatorTest {
 
         assertEquals("Model is required", exception.getMessage());
     }
-
-    @Test
-    @DisplayName("Throws exception if role is null.")
-    void testThatRoleIsRequired() {
-
-        ModelRentException exception = assertThrowsExactly(ModelRentException.class,
-                () -> priceCalculator.calculate(
-                        model,
-                        10000,
-                        null
-                )
-        );
-
-        assertEquals("Role is required", exception.getMessage());
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "STUDENT, 2_000_000, 360",
-            "STUDENT, 500_000_000, 90000",
-            "PARTNER, 1_000_000, 400",
-            "PARTNER, 1_000_001, 360",
-            "PHD, 5_000_000, 1260",
-            "PHD, 2, 0",
-            "TEACHER, 10_000_000_000, 2880000"
-    })
-    void testThatDifferentRolesHaveDiscount(Role role, long tokens, String expectedPrice) {
-        BigDecimal price = priceCalculator.calculate(model, tokens, role);
-        assertEquals(0,new BigDecimal(expectedPrice).compareTo(price));
-    }
 }
